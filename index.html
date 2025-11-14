@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Art's Bites — Shirt PNG Marketplace</title>
+  <meta name="description" content="Art's Bites — Buy premium PNG shirt designs. Demo store with admin upload, cart, JazzCash / Easypaisa / Bank instructions." />
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#98a0b3; --accent:#7c5cff; --glass: rgba(255,255,255,0.06);
+      --glass-2: rgba(255,255,255,0.03);
+    }
+    [data-theme='light']{ --bg:#f6f8fb; --card:#ffffff; --muted:#58606f; --accent:#6b46ff; --glass: rgba(255,255,255,0.6); --glass-2: rgba(0,0,0,0.03);}    
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, 'Helvetica Neue', Arial;color:#e6eef8;background:linear-gradient(180deg,var(--bg), #071126);min-height:100vh}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2dd4bf);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,0.5)}
+    h1{font-size:20px;margin:0}
+    nav{display:flex;gap:10px;align-items:center}
+    button, .btn{cursor:pointer;border:0;padding:8px 12px;border-radius:10px;background:var(--glass);color:var(--muted);backdrop-filter:blur(6px);}
+    .btn.ghost{background:transparent;border:1px solid var(--glass-2)}
+    .btn.primary{background:var(--accent);color:white;padding:10px 14px}
+
+    .hero{margin-top:22px;padding:28px;border-radius:14px;background:linear-gradient(90deg, rgba(124,92,255,0.12), rgba(45,212,191,0.06));display:flex;gap:18px;align-items:center}
+    .hero .left{flex:1}
+    .hero h2{margin:0 0 6px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-top:20px}
+
+    .card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(2,6,23,0.6);overflow:hidden}
+    .thumb{height:200px;border-radius:10px;background-size:cover;background-position:center;margin-bottom:12px;border:1px solid var(--glass-2)}
+    .prod-title{font-weight:600;margin:8px 0}
+    .price{font-weight:700;color:var(--accent)}
+
+    .actions{display:flex;gap:8px;align-items:center}
+
+    /* sidebar cart */
+    .cart-wrap{position:fixed;right:20px;bottom:20px;width:360px;max-width:calc(100% - 40px);z-index:50}
+    .cart{background:linear-gradient(180deg,var(--card), rgba(0,0,0,0.12));padding:12px;border-radius:14px;backdrop-filter:blur(6px)}
+    .cart h4{margin:0 0 8px 0}
+
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:flex;align-items:center;justify-content:center;padding:20px}
+    .modal{width:100%;max-width:960px;background:var(--card);border-radius:12px;padding:18px}
+
+    footer{margin-top:36px;text-align:center;color:var(--muted);padding:20px}
+
+    /* forms */
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type=text],input[type=password],input[type=file],textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--glass-2);background:transparent;color:inherit}
+
+    .admin-badge{font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03)}
+
+    .row{display:flex;gap:12px}
+    @media(max-width:720px){.row{flex-direction:column}.cart-wrap{position:fixed;left:12px;right:12px;bottom:12px;width:auto}}
+
+    /* small touches */
+    .muted{color:var(--muted)}
+    .rating{color:#ffd166}
+    .review{padding:10px;border-radius:8px;border:1px dashed var(--glass-2);margin-bottom:10px}
+
+    .uploader-preview{display:flex;gap:8px;flex-wrap:wrap}
+    .uploader-preview img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--glass-2)}
+
+    .note{font-size:13px;color:var(--muted)}
+
+    /* subtle animation */
+    .card{transition:transform .22s ease, box-shadow .22s ease}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(0,0,0,0.5)}
+
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AB</div>
+        <div>
+          <h1>Art's Bites <span class="muted" style="font-size:12px">— Shirt PNG Marketplace</span></h1>
+          <div class="note">Sell PNG shirt designs • JazzCash / Easypaisa / Bank</div>
+        </div>
+      </div>
+      <nav>
+        <button class="btn" id="browseBtn">Browse</button>
+        <button class="btn" id="uploadsBtn">My Uploads</button>
+        <button class="btn" id="reviewsBtn">Reviews</button>
+        <button class="btn" id="adminBtn">Admin</button>
+        <button class="btn ghost" id="authBtn">Login / Signup</button>
+        <button class="btn primary" id="cartToggle">Cart (<span id="cartCount">0</span>)</button>
+        <button class="btn" id="themeToggle">Toggle Theme</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="left">
+        <h2>Premium PNG designs for T-shirt printing</h2>
+        <p class="note">Upload your designs, sell to customers, and get paid via JazzCash, Easypaisa, or bank transfer. Admin panel included (demo).</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn primary" id="startSelling">Start Selling</button>
+        <a class="btn ghost" href="#contact">Contact</a>
+      </div>
+    </section>
+
+    <main>
+      <h3 style="margin-top:28px">Latest Designs</h3>
+      <div id="productGrid" class="grid"></div>
+
+      <h3 style="margin-top:30px">Customers' Reviews</h3>
+      <div id="reviewsList"></div>
+
+      <h3 style="margin-top:30px">Contact</h3>
+      <div class="card" style="padding:18px;">
+        <p>Email: <strong>artsbites.store@gmail.com</strong></p>
+        <p>Instagram: <strong>@artsbites</strong></p>
+        <p class="note">Bank transfers: We'll show account details at checkout. For JazzCash/Easypaisa you'll get phone & account instructions after payment selection.</p>
+      </div>
+    </main>
+
+    <footer>
+      © 2025 Art's Bites — Demo Store • Built for you
+    </footer>
+  </div>
+
+  <!-- Cart sidebar / modal -->
+  <div class="cart-wrap" id="cartWrap" style="display:none">
+    <div class="cart">
+      <h4>Your Cart</h4>
+      <div id="cartItems"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <div>
+          <div class="muted">Total</div>
+          <div id="cartTotal" style="font-weight:700">$0</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="clearCart">Clear</button>
+          <button class="btn primary" id="checkoutBtn">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal area -->
+  <div id="modalRoot" style="display:none"></div>
+
+  <script>
+    /***** Simple client-side demo store *****/
+    // Storage keys
+    const PRODUCTS_KEY = 'artbites_products_v1';
+    const USERS_KEY = 'artbites_users_v1';
+    const REVIEWS_KEY = 'artbites_reviews_v1';
+    const CART_KEY = 'artbites_cart_v1';
+
+    // Demo seed products (only if none exist)
+    function seedProducts(){
+      if(localStorage.getItem(PRODUCTS_KEY)) return;
+      const seed = [
+        {id:uid(),title:'Modern Streetwear PNG',price:6,src:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=800&auto=format&fit=crop&s=seed1',desc:'High-res PNG, transparent background.'},
+        {id:uid(),title:'Creative Logo PNG',price:5,src:'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=800&auto=format&fit=crop&s=seed2',desc:'Vector-like PNG, perfect for shirts.'},
+        {id:uid(),title:'Vintage Style PNG',price:4,src:'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop&s=seed3',desc:'Aged look for classic tees.'}
+      ];
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(seed));
+    }
+
+    function uid(){return 'p_'+Math.random().toString(36).slice(2,9)}
+
+    // Helpers
+    function $(id){return document.getElementById(id)}
+    function q(selector, parent=document){return parent.querySelector(selector)}
+
+    // Load & render products
+    function getProducts(){return JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]')}
+    function saveProducts(p){localStorage.setItem(PRODUCTS_KEY, JSON.stringify(p))}
+
+    function renderProducts(){
+      const grid = $('productGrid'); grid.innerHTML='';
+      const items = getProducts().slice().reverse();
+      if(items.length===0) grid.innerHTML='<div class="note">No designs yet. Upload from Admin.</div>';
+      items.forEach(prod=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div class="thumb" style="background-image:url('${prod.src}')"></div>
+          <div class="prod-title">${escapeHtml(prod.title)}</div>
+          <div class="muted">${escapeHtml(prod.desc || '')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div class="price">$${prod.price}</div>
+            <div class="actions">
+              <button class="btn" data-id="${prod.id}" onclick="viewProduct('${prod.id}')">View</button>
+              <button class="btn primary" onclick="addToCart('${prod.id}')">Buy</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      })
+    }
+
+    // Simple XSS escape
+    function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"})[c])}
+
+    // Cart
+    function getCart(){return JSON.parse(localStorage.getItem(CART_KEY)||'[]')}
+    function saveCart(c){localStorage.setItem(CART_KEY,JSON.stringify(c));renderCart();}
+
+    function addToCart(id){
+      const prod = getProducts().find(p=>p.id===id); if(!prod) return alert('Product not found');
+      const cart = getCart();
+      const item = cart.find(i=>i.id===id);
+      if(item) item.qty++;
+      else cart.push({id:prod.id,title:prod.title,price:prod.price,src:prod.src,qty:1});
+      saveCart(cart);
+      openCart();
+    }
+
+    function removeFromCart(id){const cart=getCart().filter(i=>i.id!==id);saveCart(cart)}
+    function clearCart(){localStorage.removeItem(CART_KEY);renderCart();}
+
+    function renderCart(){
+      const wrap=$('cartItems'); if(!wrap) return;
+      const cart=getCart(); wrap.innerHTML='';
+      let total=0; let count=0;
+      cart.forEach(i=>{total+=i.price*i.qty; count+=i.qty; const row=document.createElement('div'); row.style.display='flex';row.style.gap='8px';row.style.alignItems='center'; row.innerHTML=`<img src="${i.src}" style="width:48px;height:48px;object-fit:cover;border-radius:6px"><div style="flex:1"><strong>${escapeHtml(i.title)}</strong><div class="muted">$${i.price} × ${i.qty}</div></div><div><button class="btn" onclick="updateQty('${i.id}', -1)">-</button><button class="btn" onclick="updateQty('${i.id}', 1)">+</button><button class="btn" style="margin-left:6px" onclick="removeFromCart('${i.id}')">x</button></div>`; wrap.appendChild(row); });
+      $('cartTotal').innerText = '$'+(Math.round((total)*100)/100);
+      $('cartCount').innerText = count;
+    }
+
+    function updateQty(id, delta){const cart=getCart(); const item=cart.find(i=>i.id===id); if(!item) return; item.qty+=delta; if(item.qty<1) item.qty=1; saveCart(cart)}
+
+    function openCart(){ $('cartWrap').style.display='block' }
+    function closeCart(){ $('cartWrap').style.display='none' }
+
+    // Modals & product view
+    function viewProduct(id){
+      const prod = getProducts().find(p=>p.id===id); if(!prod) return;
+      showModal(`<div style="display:flex;gap:18px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><img src='${prod.src}' style='width:100%;border-radius:10px'/></div><div style="flex:1"><h3>${escapeHtml(prod.title)}</h3><p class="muted">${escapeHtml(prod.desc||'')}</p><div style="font-weight:700;margin:10px 0">$${prod.price}</div><div style="display:flex;gap:8px"><button class='btn primary' onclick="addToCart('${prod.id}')">Add to Cart</button><button class='btn ghost' onclick='closeModal()'>Close</button></div></div></div>`)
+    }
+
+    function showModal(html){const root=$('modalRoot'); root.style.display='block'; root.innerHTML=`<div class='modal-backdrop' onclick='closeModal(event)'><div class='modal' onclick='event.stopPropagation()'>${html}</div></div>`}
+    function closeModal(e){ if(e && e.target && e.target.classList && e.target.classList.contains('modal-backdrop')){ $('modalRoot').style.display='none'; $('modalRoot').innerHTML=''; } else { $('modalRoot').style.display='none'; $('modalRoot').innerHTML=''; } }
+
+    // Checkout flow (demo) — shows payment options and instructions; no real gateway integration
+    function checkout(){
+      const cart=getCart(); if(cart.length===0) return alert('Cart empty');
+      const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      const html = `
+        <h3>Checkout</h3>
+        <p class='muted'>Total: <strong>$${Math.round(total*100)/100}</strong></p>
+        <label>Choose payment method</label>
+        <select id='payMethod'>
+          <option value='jazzcash'>JazzCash (Mobile)</option>
+          <option value='easypaisa'>Easypaisa (Mobile)</option>
+          <option value='bank'>Bank Transfer</option>
+        </select>
+        <div style='margin-top:12px;text-align:right'><button class='btn ghost' onclick='closeModal()'>Cancel</button><button class='btn primary' style='margin-left:8px' onclick='confirmPayment()'>Proceed</button></div>
+      `;
+      showModal(html);
+    }
+
+    function confirmPayment(){
+      const method = q('#payMethod', $('modalRoot')).value;
+      const cart = getCart(); const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+      let html='';
+      if(method==='jazzcash'){
+        html = `<h3>JazzCash Payment</h3><p class='muted'>Send payment to this JazzCash number:</p><p><strong>+92-300-XXXXXXX</strong></p><p class='muted'>Amount: <strong>$${Math.round(total*100)/100}</strong></p><p class='note'>After sending, press "I paid" and enter TXN ID or note. We'll verify manually.</p><div style='display:flex;gap:8px;margin-top:12px'><input id='txn' placeholder='JazzCash TXN / note' /><button class='btn primary' onclick='markPaid()'>I paid</button></div>`;
+      } else if(method==='easypaisa'){
+        html = `<h3>Easypaisa Payment</h3><p class='muted'>Send payment to this Easypaisa number:</p><p><strong>+92-300-YYYYYYY</strong></p><p class='muted'>Amount: <strong>$${Math.round(total*100)/100}</strong></p><p class='note'>After sending, press "I paid" and enter TXN ID or note. We'll verify manually.</p><div style='display:flex;gap:8px;margin-top:12px'><input id='txn' placeholder='Easypaisa TXN / note' /><button class='btn primary' onclick='markPaid()'>I paid</button></div>`;
+      } else {
+        html = `<h3>Bank Transfer</h3><p class='muted'>Bank: ABC Bank<br/>Account Title: Art's Bites<br/>IBAN: PK00ABCD0000000000000<br/>Account No: 1234567890</p><p class='muted'>Amount: <strong>$${Math.round(total*100)/100}</strong></p><p class='note'>After transfer, press "I paid" and enter reference number. We'll verify and send files.</p><div style='display:flex;gap:8px;margin-top:12px'><input id='txn' placeholder='Bank Ref / note' /><button class='btn primary' onclick='markPaid()'>I paid</button></div>`;
+      }
+      showModal(html);
+    }
+
+    function markPaid(){
+      const note = q('#txn', $('modalRoot'))?.value || 'paid';
+      // Save a simple record (in real app, we'd create an order server-side)
+      const orders = JSON.parse(localStorage.getItem('artbites_orders_v1')||'[]');
+      orders.push({id: 'o_'+Date.now(), items:getCart(), note, date:new Date().toISOString(), status:'pending'});
+      localStorage.setItem('artbites_orders_v1', JSON.stringify(orders));
+      clearCart();
+      showModal(`<h3>Thanks!</h3><p class='muted'>Your payment note: <strong>${escapeHtml(note)}</strong></p><p class='note'>This is a demo: orders are stored locally. In a live site we'd verify and email download links.</p><div style='text-align:right;margin-top:12px'><button class='btn' onclick='closeModal()'>Close</button></div>`);
+    }
+
+    // Admin panel (simple password-protected demo)
+    function openAdmin(){
+      const html = `<h3>Admin • Upload Designs</h3>
+        <div class='note'>This admin demo uses a simple password (admin123). Do not use in production.</div>
+        <div style='display:flex;gap:12px;margin-top:12px'>
+          <div style='flex:1'>
+            <label>Admin password</label>
+            <input id='adminPass' type='password' />
+            <div style='margin-top:8px'><button class='btn primary' onclick='verifyAdmin()'>Enter</button></div>
+          </div>
+          <div style='flex:1'>
+            <label>Or quickly login as demo admin</label>
+            <div style='margin-top:28px'><button class='btn ghost' onclick='demoAdmin()'>Demo admin</button></div>
+          </div>
+        </div>`;
+      showModal(html);
+    }
+
+    function demoAdmin(){
+      renderAdminUI();
+    }
+
+    function verifyAdmin(){
+      const pass = q('#adminPass', $('modalRoot')).value;
+      if(pass==='admin123'){ renderAdminUI(); } else { alert('Wrong password (demo)') }
+    }
+
+    function renderAdminUI(){
+      const html = `
+        <h3>Admin — Upload Designs</h3>
+        <div class='note'>Upload PNG files; they'll be stored locally in your browser (demo).</div>
+        <div style='display:flex;gap:12px;margin-top:12px'>
+          <div style='flex:1'>
+            <label>Title</label><input id='upTitle' />
+            <label style='margin-top:8px'>Price (USD)</label><input id='upPrice' type='text' value='5' />
+            <label style='margin-top:8px'>Description</label><textarea id='upDesc'></textarea>
+            <label style='margin-top:8px'>PNG File</label><input id='upFile' type='file' accept='image/*' />
+            <div style='margin-top:10px'><button class='btn primary' onclick='handleUpload()'>Upload</button><button class='btn' style='margin-left:8px' onclick='closeModal()'>Close</button></div>
+            <div style='margin-top:10px'><div class='note'>Uploaded files are persisted in browser storage for demo. For production you need a server & CDN.</div></div>
+          </div>
+          <div style='width:260px'>
+            <label>Existing uploads</label>
+            <div id='adminUploads' style='margin-top:8px;max-height:360px;overflow:auto'></div>
+          </div>
+        </div>
+      `;
+      showModal(html);
+      renderAdminUploads();
+    }
+
+    function handleUpload(){
+      const file = q('#upFile', $('modalRoot')).files[0];
+      if(!file) return alert('Pick a PNG or image file');
+      const title = q('#upTitle', $('modalRoot')).value || file.name;
+      const price = parseFloat(q('#upPrice', $('modalRoot')).value) || 5;
+      const desc = q('#upDesc', $('modalRoot')).value || '';
+      const reader = new FileReader();
+      reader.onload = e => {
+        const data = e.target.result; // data URL
+        const products = getProducts();
+        products.push({id:uid(), title, price, desc, src:data});
+        saveProducts(products);
+        renderProducts();
+        renderAdminUploads();
+        alert('Uploaded (demo)')
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAdminUploads(){
+      const wrap = $('adminUploads'); if(!wrap) return;
+      const prods = getProducts(); wrap.innerHTML='';
+      prods.slice().reverse().forEach(p=>{ const el=document.createElement('div'); el.style.display='flex';el.style.gap='8px';el.style.alignItems='center';el.style.marginBottom='8px'; el.innerHTML=`<img src='${p.src}' style='width:60px;height:60px;object-fit:cover;border-radius:6px'/><div style='flex:1'><strong style='font-size:13px'>${escapeHtml(p.title)}</strong><div class='muted'>$${p.price}</div></div><div><button class='btn' onclick="removeProduct('${p.id}')">Delete</button></div>`; wrap.appendChild(el)});
+    }
+
+    function removeProduct(id){ if(!confirm('Delete this product?')) return; const prods=getProducts().filter(p=>p.id!==id); saveProducts(prods); renderProducts(); renderAdminUploads(); }
+
+    // Reviews
+    function getReviews(){return JSON.parse(localStorage.getItem(REVIEWS_KEY)||'[]')}
+    function saveReviews(r){localStorage.setItem(REVIEWS_KEY, JSON.stringify(r));renderReviews();}
+    function renderReviews(){const wrap=$('reviewsList'); wrap.innerHTML=''; const r=getReviews(); if(r.length===0) wrap.innerHTML='<div class="note">No reviews yet — be the first!</div>'; r.slice().reverse().forEach(rv=>{ const div=document.createElement('div'); div.className='review'; div.innerHTML=`<strong>${escapeHtml(rv.name)}</strong> <div class='rating'>${'★'.repeat(rv.rating)}</div><div class='muted' style='margin-top:6px'>${escapeHtml(rv.text)}</div>`; wrap.appendChild(div) })}
+
+    function openReviewForm(){ showModal(`<h3>Leave a review</h3><label>Name</label><input id='revName' /><label style='margin-top:8px'>Rating</label><select id='revRate'><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><label style='margin-top:8px'>Text</label><textarea id='revText'></textarea><div style='text-align:right;margin-top:12px'><button class='btn ghost' onclick='closeModal()'>Cancel</button><button class='btn primary' onclick='submitReview()' style='margin-left:8px'>Submit</button></div>`); }
+    function submitReview(){ const name=q('#revName',$('modalRoot')).value||'Anonymous'; const rating=parseInt(q('#revRate',$('modalRoot')).value||'5'); const text=q('#revText',$('modalRoot')).value||''; const r=getReviews(); r.push({id:uid(),name,rating,text,date:new Date().toISOString()}); saveReviews(r); closeModal(); }
+
+    // Users (simple signup/login demo)
+    function getUsers(){return JSON.parse(localStorage.getItem(USERS_KEY)||'[]')}
+    function saveUsers(u){localStorage.setItem(USERS_KEY, JSON.stringify(u))}
+
+    function openAuth(){
+      const html = `<h3>Login or Signup</h3>
+        <div style='display:flex;gap:12px'>
+          <div style='flex:1'>
+            <h4>Login</h4>
+            <label>Username</label><input id='loginUser' />
+            <label style='margin-top:8px'>Password</label><input id='loginPass' type='password' />
+            <div style='margin-top:8px'><button class='btn primary' onclick='login()'>Login</button></div>
+          </div>
+          <div style='flex:1'>
+            <h4>Signup</h4>
+            <label>Username</label><input id='signupUser' />
+            <label style='margin-top:8px'>Password</label><input id='signupPass' type='password' />
+            <div style='margin-top:8px'><button class='btn' onclick='signup()'>Create account</button></div>
+          </div>
+        </div>`;
+      showModal(html);
+    }
+
+    function signup(){ const u=q('#signupUser',$('modalRoot')).value; const p=q('#signupPass',$('modalRoot')).value; if(!u||!p) return alert('enter both'); const users=getUsers(); if(users.find(x=>x.user===u)) return alert('user exists'); users.push({user:u,pass:p}); saveUsers(users); localStorage.setItem('artbites_session',u); closeModal(); alert('Account created & logged in'); updateAuthState(); }
+    function login(){ const u=q('#loginUser',$('modalRoot')).value; const p=q('#loginPass',$('modalRoot')).value; const users=getUsers(); if(users.find(x=>x.user===u && x.pass===p)){ localStorage.setItem('artbites_session',u); closeModal(); alert('Logged in'); updateAuthState(); } else alert('Invalid credentials'); }
+    function logout(){ localStorage.removeItem('artbites_session'); updateAuthState(); }
+
+    function updateAuthState(){ const user = localStorage.getItem('artbites_session'); const btn = $('authBtn'); if(user) btn.innerText = user + ' • Logout'; else btn.innerText = 'Login / Signup'; }
+
+    // utilities & init
+    function removeAllKeys(){ localStorage.clear(); location.reload() }
+
+    // Event bindings
+    document.addEventListener('DOMContentLoaded', ()=>{
+      seedProducts(); renderProducts(); renderCart(); renderReviews(); updateAuthState();
+      // buttons
+      $('cartToggle').addEventListener('click', ()=>{ const wrap=$('cartWrap'); if(wrap.style.display==='block') closeCart(); else openCart(); });
+      $('clearCart').addEventListener('click', ()=>{ if(confirm('Clear cart?')) clearCart(); });
+      $('checkoutBtn').addEventListener('click', ()=>{ checkout(); });
+      $('adminBtn').addEventListener('click', ()=>{ openAdmin(); });
+      $('uploadsBtn').addEventListener('click', ()=>{ showMyUploads(); });
+      $('browseBtn').addEventListener('click', ()=>{ window.scrollTo({top:0,behavior:'smooth'}) });
+      $('reviewsBtn').addEventListener('click', ()=>{ openReviewForm(); });
+      $('authBtn').addEventListener('click', ()=>{ const s=localStorage.getItem('artbites_session'); if(s) { if(confirm('Logout?')) logout(); } else openAuth(); });
+      $('startSelling').addEventListener('click', ()=>{ openAdmin(); });
+      $('themeToggle').addEventListener('click', toggleTheme);
+    });
+
+    function showMyUploads(){ const user = localStorage.getItem('artbites_session') || 'Guest'; const myHtml = `<h3>My Uploads</h3><div class='note'>Uploads are global in demo, but you'll see all designs here.</div><div style='margin-top:12px'><button class='btn' onclick='openAdmin()'>Open Admin</button><button class='btn' style='margin-left:8px' onclick='openReviewForm()'>Leave a review</button></div>`; showModal(myHtml); }
+
+    function toggleTheme(){ const root=document.body; if(root.getAttribute('data-theme')==='light') root.setAttribute('data-theme','dark'); else root.setAttribute('data-theme','light'); }
+
+    // small helpers for exposing some functions to inline handlers
+    window.addToCart = addToCart; window.viewProduct = viewProduct; window.removeProduct = removeProduct; window.checkout = checkout; window.openAdmin = openAdmin; window.demoAdmin = demoAdmin; window.verifyAdmin = verifyAdmin; window.handleUpload = handleUpload; window.removeFromCart = removeFromCart; window.updateQty = updateQty; window.clearCart = clearCart; window.submitReview = submitReview; window.openAuth = openAuth; window.login = login; window.signup = signup; window.openReviewForm = openReviewForm; window.markPaid = markPaid; window.startSelling = ()=>openAdmin();
+
+  </script>
+
+</body>
+</html>
